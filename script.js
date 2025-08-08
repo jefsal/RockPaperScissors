@@ -1,37 +1,85 @@
 
-console.log("Hello Worlds!")
+let humanScore = 0;
+let computerScore = 0;
 
-function getComputerChoice(){
+function getComputerChoice() {
     let choice = 100 * Math.random()
-    if (choice > 66){
-        return "rock"
-    } else if (choice > 33) {
-        return "paper"
-    } else 
-        return "scissors"
+    if (choice > 66) return "rock"
+    if (choice > 33) return "paper"
+    return "scissors"
 
 }
-console.log(getComputerChoice())
 
-function getHumanChoice(){
-    const moveButton = document.querySelector("#moveButton")
-    const log = document.querySelector("#log");
+function getHumanChoice() {
+    return new Promise((resolve) => {
+        const moveButton = document.querySelector("#moveButton")
+        const log = document.querySelector("#log");
 
-    moveButton.addEventListener("click", () => {
-    let move = prompt("Choose rock, paper, or scissors.");
-
-    if (move.toLowerCase() === "rock") {
-        log.innerText = "You chose rock!";
-    } else if (move.toLowerCase() === "paper"){
-        log.innerText = "You chose paper!";
-    } else if (move.toLowerCase() === "scissors") {
-        log.innerText = "You chose scissors!";
-    } else {
-        log.innerText = "Invalid Input";
-        }
+        moveButton.addEventListener(
+            "click", () => {
+                const move = prompt("Choose rock, paper, or scissors.").toLowerCase();
+                log.innerText = `You chose ${move}!`
+                resolve(move);
+            },
+            { once: true }
+        );
     });
-
 }
 
-console.log(getHumanChoice())
+//Print Winner/ Loser/ Tie
+function printWinner(humanChoice, computerChoice) {
+    console.log(`${humanChoice} beats ${computerChoice}. You won!`)
+}
+function printLoser(humanChoice, computerChoice) {
+    console.log(`${humanChoice} loses to ${computerChoice}. You lost.`)
+}
+function printTie(humanChoice, computerChoice) {
+    console.log(`${computerChoice} and ${humanChoice}. You tied.`)
+}
 
+//Play Round Logic
+async function playRound() {
+    const humanChoice = await getHumanChoice();
+    const computerChoice = getComputerChoice();
+
+    if (humanChoice === "rock") {
+        if (computerChoice === "paper") {
+            computerScore += 1;
+            printLoser(humanChoice, computerChoice);
+        } else if (computerChoice === "scissors") {
+            humanScore += 1;
+            printWinner(humanChoice, computerChoice);
+        } else if (computerChoice === "rock") {
+            printTie(humanChoice, computerChoice);
+        }
+    } else if (humanChoice === "paper") {
+        if (computerChoice === "scissors") {
+            computerScore += 1;
+            printLoser(humanChoice, computerChoice);
+        } else if (computerChoice === "rock") {
+            humanScore += 1;
+            printWinner(humanChoice, computerChoice);
+        } else if (computerChoice === "paper") {
+            printTie(humanChoice, computerChoice);
+        }
+    } else if (humanChoice === "scissors") {
+        if (computerChoice === "paper") {
+            humanScore += 1;
+            printWinner(humanChoice, computerChoice);
+        } else if (computerChoice === "scissors") {
+            printTie(humanChoice, computerChoice);
+        } else if (computerChoice === "rock") {
+            computerScore += 1;
+            printLoser(humanChoice, computerChoice);
+        }
+    }
+    console.log(`You: ${humanScore} | CPU: ${computerScore}`);
+}   
+
+(async function playGame() {
+    for (let i = 0; i < 5; i++){
+        await playRound();
+    }
+
+})();
+console.log("Game over!");
